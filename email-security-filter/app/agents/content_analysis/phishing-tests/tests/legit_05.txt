@@ -1,0 +1,13 @@
+Subject: Receipt for your purchase at Books and Co.
+
+Thank you for your purchase.
+
+Order: B-77301
+Date: 18 November 2026
+Total: 34.90 EUR
+Payment: Visa card ending 4417
+
+Keep this email for your records. If anything looks wrong, contact us at
+support@booksandco.example.
+
+Books and Co.

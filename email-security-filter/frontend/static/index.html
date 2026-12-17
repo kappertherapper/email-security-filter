@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SafeMail</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="logo">SafeMail</div>
+    <div class="tagline">AI agents suggest, the code decides</div>
+  </header>
+
+  <div class="layout">
+
+    <!-- Left menu: the three folders from our proposal -->
+    <nav class="sidebar">
+      <a class="folder-link" data-folder="inbox">Inbox <span class="count"></span></a>
+      <a class="folder-link" data-folder="flagged">Flagged <span class="count"></span></a>
+      <a class="folder-link" data-folder="quarantine">Quarantine <span class="count"></span></a>
+
+      <div class="rules">
+        <b>How we decide</b><br>
+        Highest score wins<br>
+        0–3 deliver<br>
+        4–6 flag (you confirm)<br>
+        7–10 quarantine (automatic)
+      </div>
+
+      <button id="reset-button" class="soft-button">Reset test</button>
+    </nav>
+
+    <main class="main">
+
+      <!-- 1. The list of emails in the open folder -->
+      <div id="list-view">
+        <div class="list-toolbar">
+          <h2 id="folder-title"></h2>
+          <button id="scan-button" class="primary-button">Scan this folder</button>
+        </div>
+        <div id="scan-status" class="scan-status hidden"></div>
+        <div id="email-list"></div>
+      </div>
+
+      <!-- 2. One opened email -->
+      <div id="email-view" class="hidden">
+        <div class="email-toolbar">
+          <button id="back-button" class="soft-button">← Back</button>
+          <div class="email-actions">
+            <button id="chat-button" class="soft-button">Ask the assistant</button>
+            <button id="analyse-button" class="primary-button">Analyse</button>
+          </div>
+        </div>
+        <h1 id="email-subject"></h1>
+        <div class="email-meta">
+          <div class="avatar" id="email-avatar"></div>
+          <div>
+            <div id="email-from"></div>
+            <div class="small-grey" id="email-reply-to"></div>
+          </div>
+          <div class="small-grey right" id="email-date"></div>
+        </div>
+        <div id="email-body"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Popup with the analysis results -->
+  <div id="analysis-popup" class="popup-background hidden">
+    <div class="popup">
+      <div class="popup-header">
+        <h2>Scam check</h2>
+        <button id="close-popup" class="soft-button">✕</button>
+      </div>
+      <div id="popup-content"></div>
+    </div>
+  </div>
+
+  <!-- Chatbot panel: explains the open email, may suggest an action you confirm -->
+  <div id="chat-panel" class="chat-panel hidden">
+    <div class="chat-header">
+      Security assistant
+      <button id="close-chat" class="soft-button">✕</button>
+    </div>
+    <div id="chat-messages" class="chat-messages"></div>
+    <div class="chat-input">
+      <input id="chat-text" type="text" maxlength="500" placeholder="Why is this email suspicious?">
+      <button id="chat-send">Send</button>
+    </div>
+  </div>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>

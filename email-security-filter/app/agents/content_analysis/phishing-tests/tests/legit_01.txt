@@ -1,0 +1,9 @@
+Subject: Meeting Thursday about the lab upgrade
+
+Hi Kasper,
+
+Can we meet Thursday at 14:00 to go over the Proxmox upgrade? I will bring
+the notes from last week and the new network diagram. Let me know if the
+time works for you.
+
+Anna

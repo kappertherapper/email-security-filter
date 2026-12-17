@@ -1,0 +1,12 @@
+.venv/
+venv/
+__pycache__/
+.env
+.pytest_cache/
+*.db
+reports/
+.DS_Store
+data/audit.log
+data/results.json
+data/cases.json
+data/results.txt

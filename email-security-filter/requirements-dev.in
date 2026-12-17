@@ -1,0 +1,6 @@
+# Test and security tools, kept to the same versions as the runtime lock.
+# Lock with:  pip-compile --generate-hashes requirements-dev.in --output-file requirements-dev.txt
+-c requirements.txt
+pytest
+bandit
+pip-audit

@@ -1,0 +1,13 @@
+Subject: Your account has been limited
+
+Dear PayPal Customer,
+
+We have detected unusual activity in your account and your access has been
+limited. To restore full access you must confirm your identity within 12
+hours by logging in through our secure verification page:
+
+http://paypal-secure-verify.com/login
+
+Failure to verify will result in permanent closure of your account.
+
+PayPal Security Department

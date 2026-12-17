@@ -1,0 +1,80 @@
+# The whole project in containers: website, Ollama (+ model download) and the sandbox.
+#
+#   docker compose up --build                     # website at http://localhost:5000
+#   docker compose logs app                       # shows the access key if you didn't set one
+#
+# Optional: copy .env.example to .env to choose your own key / model / probes.
+# No secret files are mounted: the key travels as an environment variable (anyone who can run
+# "docker inspect" on this host can still see it).
+
+services:
+  ollama:
+    image: ollama/ollama:latest   # TODO: pin by digest
+    volumes:
+      - ollama-data:/root/.ollama   # downloaded models survive restarts
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 60s        # after start-up: once a minute (each check = HEAD / + GET /api/tags)
+      timeout: 5s
+      retries: 3
+      start_period: 60s    # during start-up: check every 2s so the model download starts quickly
+      start_interval: 2s
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # not published to the host: only the other containers can reach it
+
+  model-pull:   # one-off: downloads the model into the volume, then exits
+    image: ollama/ollama:latest
+    depends_on:
+      ollama: {condition: service_healthy}
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["ollama", "pull", "${LLM_MODEL:-llama3.2:3b}"]
+    restart: "no"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  app:
+    build: .
+    depends_on:
+      model-pull: {condition: service_completed_successfully}
+      sandbox: {condition: service_started}
+    networks: [default, sandbox-net]   # default = Ollama; sandbox-net = the sandbox only
+    read_only: true
+    tmpfs:
+      - /tmp/safemail:size=16m,mode=1777   # results.json + audit.log (lost on restart)
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 64
+    environment:
+      LLM_PROVIDER: ollama
+      # Empty = the app makes a random key and prints it in its log.
+      SAFEMAIL_ACCESS_KEY: ${SAFEMAIL_ACCESS_KEY:-}
+      LLM_URL: http://ollama:11434
+      LLM_MODEL: ${LLM_MODEL:-llama3.2:3b}
+      SANDBOX_URL: http://sandbox:8080
+    ports:
+      - "127.0.0.1:5000:5000"   # only reachable from this computer
+
+  sandbox:
+    build: ./sandbox
+    # No internet: it sits on an "internal" network shared only with the app. (network_mode "none" would
+    # make it unreachable, and the app has no Docker socket to start it on demand, which would be worse.)
+    networks: [sandbox-net]
+    read_only: true
+    tmpfs:
+      - /tmp/work:size=64m,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 64
+    environment:
+      SANDBOX_WORK_DIR: /tmp/work
+
+networks:
+  sandbox-net:
+    internal: true   # containers on it cannot reach the internet or the host
+
+volumes:
+  ollama-data:

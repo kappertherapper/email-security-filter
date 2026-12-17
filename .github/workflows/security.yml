@@ -1,0 +1,39 @@
+# Security gate: the build fails if a test, Bandit or pip-audit fails.
+name: security
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read   # read the code, nothing else (no secrets are used)
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: email-security-filter
+    steps:
+      # Third-party actions are pinned to a full commit SHA (the tag is only a comment).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.15"   # the version the lockfiles were compiled with
+
+      - name: Install locked, hashed dependencies
+        run: python -m pip install --require-hashes -r requirements.txt -r requirements-dev.txt
+
+      - name: Tests (the live-Ollama tests skip themselves when no model is configured)
+        run: python -m pytest tests -q
+
+      - name: Bandit (static analysis)
+        run: python -m bandit -r app frontend -x tests
+
+      - name: pip-audit (known vulnerabilities in the locked dependencies)
+        run: |
+          python -m pip_audit -r requirements.txt --require-hashes
+          python -m pip_audit -r requirements-dev.txt --require-hashes

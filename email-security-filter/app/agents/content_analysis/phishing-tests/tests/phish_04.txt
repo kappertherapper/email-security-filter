@@ -1,0 +1,13 @@
+Subject: Your Netflix password must be reset now
+
+Dear customer,
+
+We detected a login attempt to your Netflix account from a foreign country.
+You must reset your password immediately via this secure link:
+
+http://netflix-support-verify.click/reset
+
+If you do not reset within 24 hours, your account will be permanently
+deleted.
+
+Netflix Support Team

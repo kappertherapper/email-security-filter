@@ -1,0 +1,5 @@
+# Direct runtime dependencies (only what the code imports).
+# Lock with:  pip-compile --generate-hashes requirements.in --output-file requirements.txt
+Flask
+pydantic>=2
+python-dotenv
