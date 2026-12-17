@@ -17,6 +17,7 @@ Group project for the Howest course "Cybersecurity in AI".
 
 ## Security highlights
 
+- **Input check** - a malformed or oversized email never reaches the agents (fail closed)
 - **Prompt-injection resistance**: the agents never see raw attacker text. The sender/link
   agent judges code-made facts (domains, True/False values, brands from our list), the content
   agent only sees text between data markers, and every model answer is schema-validated.
@@ -26,8 +27,7 @@ Group project for the Howest course "Cybersecurity in AI".
 - **Local only**: `llama3.2:3b` served by Ollama, no cloud, no API keys, no data leaves the
   machine.
 - **Hardened deployment**: read-only filesystem, no shell, all capabilities dropped, published
-  only on 127.0.0.1; attachments are analysed in a separate hardened sandbox container
-  (off by default).
+  only on 127.0.0.1; attachments are analysed in a separate hardened sandbox container.
 - **Web security**: access-key protected API, rate limiting, confirmation tokens for
   destructive actions, and an append-only audit log.
 
@@ -40,21 +40,18 @@ cd email-security-filter
 docker compose up --build
 ```
 
-This starts Ollama, downloads the 2 GB model once, and serves the website at
-http://127.0.0.1:5000 (the access key is printed in the app log). Prefer running it without
+This starts Ollama, downloads the 2 GB model, and serves the website at
+http://127.0.0.1:5000 (the access key is printed in log). Prefer running it without
 Docker? See the [project README](email-security-filter/README.md) for the terminal
 instructions.
 
 ## How one email is processed
 
-- **Input check** - a malformed or oversized email never reaches the agents (fail closed)
-- **Three agents** - sender/links on code-made facts, content between data markers (with a
-  rag-lite memory of similar past cases), hidden-data detection in code first, the LLM only
-  explains
-- **Verdict engine** - plain code, the highest agent score wins
-- **Action handler** - only quarantine moves automatically; releasing needs a confirmation
-  token from the website
-- **Audit log** - what happened, and the findings the chatbot may use later
+Plain code first checks that the email without the AI ever seeing it. 
+Three agents then each check one thing and gives a score based on what they find: 
+the sender and links (based on clean facts from code), the body text, and hidden data in attachments. 
+The verdict engine, plain code, takes the highest agent score and rules deliver, flag or quarantine. 
+Only quarantine is automatic, everything else needs a human to click Confirm, and every decision is logged.
 
 ## Tests and CI
 
