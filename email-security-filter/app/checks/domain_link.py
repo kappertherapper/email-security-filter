@@ -84,7 +84,7 @@ def check_link(url, text, brand):
         host, https, login_trick = parts.hostname or "", parts.scheme == "https", parts.username is not None
     except ValueError:
         host, https, login_trick = "", False, False
-    domain = clean_domain(host)
+    domain = clean_domain(host).removeprefix("www.")
 
     try:
         ipaddress.ip_address(host)
@@ -101,7 +101,7 @@ def check_link(url, text, brand):
         "is_https": https,
         "uses_ip_address": is_ip,
         "uses_punycode": "xn--" in domain,  # foreign letters that look like normal ones
-        "is_url_shortener": domain.removeprefix("www.") in SHORTENERS,
+        "is_url_shortener": domain in SHORTENERS,
         "has_hidden_login_part": login_trick,  # http://dhl.com@evil.net really goes to evil.net
         "suspicious_tld": domain.rsplit(".", 1)[-1] in RISKY_ENDINGS,
         "shown_domain": shown,
